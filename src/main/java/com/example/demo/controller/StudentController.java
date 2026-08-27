@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.Mapper.PageMapper;
 import com.example.demo.dto.request.StudentCreationRequest;
 import com.example.demo.dto.request.StudentUpdateRequest;
+import com.example.demo.dto.request.TransferRequest;
 import com.example.demo.dto.response.ApiResponse;
 import com.example.demo.dto.response.PageResponse;
 import com.example.demo.dto.response.StudentResponse;
@@ -121,6 +122,18 @@ public class StudentController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+    @PostMapping("/transfer")
+    public ApiResponse<Void> transferMoney(
+            @RequestBody TransferRequest request
+    ) {
 
+        studentService.transferMoney(request);
+
+        return new ApiResponse<>(
+                1000,
+                "Success",
+                null
+        );
+    }
 
 }

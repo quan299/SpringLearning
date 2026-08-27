@@ -6,7 +6,14 @@ public enum ErrorCode {
 
     STUDENT_NOT_FOUND(1001, "Student not found", HttpStatus.NOT_FOUND),
     EMAIL_ALREADY_EXISTS(1002, "Email already exists", HttpStatus.CONFLICT),
-    UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR);
+    UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
+    CLASSROOM_NOT_FOUND(1003,"Classroom not found",HttpStatus.NOT_FOUND),
+    INSUFFICIENT_BALANCE(1004, "Insufficient balance", HttpStatus.BAD_REQUEST),
+    INVALID_TRANSFER(
+            1005,
+            "Invalid transfer",
+            HttpStatus.BAD_REQUEST
+    );
 
     private final int code;
     private final String message;

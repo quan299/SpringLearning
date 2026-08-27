@@ -4,6 +4,8 @@ import jdk.jshell.Snippet;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.math.BigDecimal;
+
 @Builder
 @Getter
 @Setter
@@ -15,6 +17,7 @@ public class StudentResponse {
     String name;
     Integer age;
    String email;
-
-
+    BigDecimal balance;
+     Long classroomId;
+    String classroomName;
 }

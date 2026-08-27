@@ -10,7 +10,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@RequiredArgsConstructor
+
 @NoArgsConstructor
 @Table(name ="classrooms")
 public class Classroom {

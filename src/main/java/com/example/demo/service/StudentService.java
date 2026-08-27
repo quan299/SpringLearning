@@ -3,11 +3,15 @@ package com.example.demo.service;
 import com.example.demo.Mapper.StudentMapper;
 import com.example.demo.dto.request.StudentCreationRequest;
 import com.example.demo.dto.request.StudentUpdateRequest;
+import com.example.demo.dto.request.TransferRequest;
 import com.example.demo.dto.response.StudentResponse;
+import com.example.demo.entity.Classroom;
 import com.example.demo.entity.Student;
 import com.example.demo.exception.AppException;
 import com.example.demo.exception.ErrorCode;
+import com.example.demo.repository.ClassroomRepository;
 import com.example.demo.repository.StudentRepository;
+import jakarta.transaction.Transactional;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +30,7 @@ public class StudentService {
 
     private final StudentRepository studentRepository;
     private final StudentMapper StudentMapper;
+    private final ClassroomRepository classroomRepository;
 
     private StudentResponse toStudentResponse(Student student) {
         StudentResponse studentResponse = StudentMapper.toStudentResponse(student);
@@ -77,7 +82,21 @@ public class StudentService {
     }
 
     public StudentResponse createStudent(StudentCreationRequest request) {
+        if (studentRepository.existsByEmail(request.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+        }
+
+        Classroom classroom =
+                classroomRepository.findById(request.getClassroomId())
+                        .orElseThrow(() ->
+                                new AppException(ErrorCode.CLASSROOM_NOT_FOUND)
+                        );
+
+
+
         Student student = StudentMapper.toStudent(request);
+
+        student.setClassroom(classroom);
 
         Student savedStudent =
                 studentRepository.save(student);
@@ -108,5 +127,35 @@ public class StudentService {
                 .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
 
         studentRepository.delete(student);
+    }
+    @Transactional
+    public void transferMoney(TransferRequest request) {
+
+        Student sender = studentRepository
+                .findById(request.getFromStudentId())
+                .orElseThrow(() ->
+                        new AppException(ErrorCode.STUDENT_NOT_FOUND)
+                );
+
+        Student receiver = studentRepository
+                .findById(request.getToStudentId())
+                .orElseThrow(() ->
+                        new AppException(ErrorCode.STUDENT_NOT_FOUND)
+                );
+
+        if (sender.getBalance().compareTo(request.getAmount()) < 0) {
+            throw new AppException(ErrorCode.INSUFFICIENT_BALANCE);
+        }
+
+        sender.setBalance(
+                sender.getBalance().subtract(request.getAmount())
+        );
+
+        receiver.setBalance(
+                receiver.getBalance().add(request.getAmount())
+        );
+
+        studentRepository.save(sender);
+        studentRepository.save(receiver);
     }
 }

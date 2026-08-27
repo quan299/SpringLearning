@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,7 +22,7 @@ public class Student {
 
     @Column(nullable = false)
      String name;
-
+    BigDecimal balance;
      Integer age;
 
     @Column(unique = true)
