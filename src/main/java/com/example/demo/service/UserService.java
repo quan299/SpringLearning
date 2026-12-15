@@ -5,6 +5,7 @@ import com.example.demo.dto.request.LoginRequest;
 import com.example.demo.dto.request.RegisterRequest;
 import com.example.demo.dto.response.AuthenticationResponse;
 import com.example.demo.dto.response.UserResponse;
+import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
 import com.example.demo.exception.AppException;
 import com.example.demo.exception.ErrorCode;
@@ -39,6 +40,7 @@ public class UserService {
                 passwordEncoder.encode(request.getPassword());
 
         user.setPassword(encodedPassword);
+        user.setRole(Role.USER);
 
         User savedUser =
                 userRepository.save(user);
@@ -58,7 +60,12 @@ public class UserService {
             throw new AppException(ErrorCode.INVALID_CREDENTIALS);
         }
 
-        String token = jwtService.generateToken(request.getEmail());
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() ->
+                        new AppException(ErrorCode.INVALID_CREDENTIALS)
+                );
+
+        String token = jwtService.generateToken(user);
 
         return AuthenticationResponse.builder()
                 .accessToken(token)

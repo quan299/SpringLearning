@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -74,13 +75,14 @@ public class StudentService {
                 )
                 .map(StudentMapper::toStudentResponse);
     }
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public StudentResponse getStudentById(Long id) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
 
         return StudentMapper.toStudentResponse(student);
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     public StudentResponse createStudent(StudentCreationRequest request) {
         if (studentRepository.existsByEmail(request.getEmail())) {
             throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
@@ -109,6 +111,7 @@ public class StudentService {
 
         return toStudentResponse(student);
     }
+    @PreAuthorize("hasRole('ADMIN')")
     public StudentResponse updateStudentById(Long id, StudentUpdateRequest request) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
@@ -121,7 +124,7 @@ public class StudentService {
 
 
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteStudentById(Long id) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
