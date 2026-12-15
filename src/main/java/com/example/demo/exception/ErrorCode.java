@@ -13,6 +13,11 @@ public enum ErrorCode {
             1005,
             "Invalid transfer",
             HttpStatus.BAD_REQUEST
+    ),
+    INVALID_CREDENTIALS(
+            1007,
+            "Invalid email or password",
+            HttpStatus.UNAUTHORIZED
     );
 
     private final int code;
