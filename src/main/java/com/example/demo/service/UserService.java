@@ -3,14 +3,19 @@ package com.example.demo.service;
 import com.example.demo.Mapper.UserMapper;
 import com.example.demo.dto.request.LoginRequest;
 import com.example.demo.dto.request.RegisterRequest;
+import com.example.demo.dto.response.AuthenticationResponse;
 import com.example.demo.dto.response.UserResponse;
 import com.example.demo.entity.User;
 import com.example.demo.exception.AppException;
 import com.example.demo.exception.ErrorCode;
 import com.example.demo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.authentication.AuthenticationManager;
 
 @RequiredArgsConstructor
 @Service
@@ -19,6 +24,8 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     public UserResponse register(RegisterRequest request) {
 
@@ -38,22 +45,24 @@ public class UserService {
 
         return userMapper.toUserResponse(savedUser);
     }
-    public UserResponse login(LoginRequest request) {
+    public AuthenticationResponse login(LoginRequest request) {
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new AppException(ErrorCode.INVALID_CREDENTIALS)
-                );
-
-        boolean matched = passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword()
-        );
-
-        if (!matched) {
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.getEmail(),
+                            request.getPassword()
+                    )
+            );
+        } catch (AuthenticationException exception) {
             throw new AppException(ErrorCode.INVALID_CREDENTIALS);
         }
 
-        return userMapper.toUserResponse(user);
+        String token = jwtService.generateToken(request.getEmail());
+
+        return AuthenticationResponse.builder()
+                .accessToken(token)
+                .tokenType("Bearer")
+                .build();
     }
 }

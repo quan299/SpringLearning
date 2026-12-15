@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.dto.request.LoginRequest;
 import com.example.demo.dto.request.RegisterRequest;
 import com.example.demo.dto.response.ApiResponse;
+import com.example.demo.dto.response.AuthenticationResponse;
 import com.example.demo.dto.response.UserResponse;
 import com.example.demo.service.UserService;
 import jakarta.validation.Valid;
@@ -41,16 +42,13 @@ public class AuthController {
                 .body(response);
     }
     @PostMapping("/login")
-    public ApiResponse<UserResponse> login(
+    public ApiResponse<AuthenticationResponse> login(
             @Valid @RequestBody LoginRequest request
     ) {
-
-        UserResponse user = userService.login(request);
-
         return new ApiResponse<>(
                 1000,
                 "Success",
-                user
+                userService.login(request)
         );
     }
 }
